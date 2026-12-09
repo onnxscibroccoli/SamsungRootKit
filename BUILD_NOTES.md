@@ -1,37 +1,37 @@
-# BUILD_NOTES — SamsungRootKit v1.0.0（GitHub 首发版）
+# BUILD_NOTES — SamsungRootKit v1.0.0 (GitHub First Public Release)
 
-> 本文件为发布打包说明，不属于构建系统必需文件，可安全删除。
+> This file is release packaging notes and is not required by the build system; it can be safely deleted.
 
-## 本包身份
+## Package Identity
 
-- versionName **1.0.0** / versionCode **100**（`app/build.gradle.kts` 的 `appVersion` 为唯一版本来源）
-- **GitHub 首发版（2026-10-14）**：版本号体系自此重置，此后所有更新基于 1.0.0 递增（编码规则 `major*100 + minor*10 + patch`）。
-- 行为基线 = 内部 6.2.x 定版形态（无行为差异，仅版本号重置）。
-- ⚠️ **降级提示**：`100 < 620`（内部 6.2.0）。从内部 620 构建的真机改装本版，需先卸载或 `adb install -r -d`。
-- 签名证书 SHA-256 `09d8801cf1457a32e5ad21d49b61f3e183876ef855e73ba4559b37581674baed`
-  （DN=CN=Samsung Root Kit, OU=Release, O=Independent, L=Shanghai, C=CN）。
-  **keystore.properties 与 srk-release.jks 未入包**（签名机密）；模板见 `keystore.properties.example`。
+- versionName **1.0.0** / versionCode **100** (`appVersion` in `app/build.gradle.kts` is the sole version source)
+- **GitHub first public release (2026-10-14)**: Version numbering system reset from this point; all future updates increment from 1.0.0 (encoding rule `major*100 + minor*10 + patch`).
+- Behavioral baseline = internal 6.2.x finalized form (no behavioral differences, only version number reset).
+- ⚠️ **Downgrade note**: `100 < 620` (internal 6.2.0). To install this version over a device previously built from internal 620, first uninstall or use `adb install -r -d`.
+- Signing certificate SHA-256 `09d8801cf1457a32e5ad21d49b61f3e183876ef855e73ba4559b37581674baed`
+  (DN=CN=Samsung Root Kit, OU=Release, O=Independent, L=Shanghai, C=CN).
+  **keystore.properties and srk-release.jks are not included in the package** (signing secrets); template see `keystore.properties.example`.
 
-## 包内非源码编译的二进制（预置产物，务必知悉）
+## Pre-built Binaries (Not Compiled from Source in This Package — Please Be Aware)
 
-| 文件 | 身份 | 说明 |
+| File | Identity | Description |
 |---|---|---|
-| `assets/dfreroot/df_reroot.apk` | 内嵌 **DFReroot v2.2.0**（versionCode 40），sha256 `6fd5e485…018bb` | SRK 内嵌的 DFReroot 集成 APK（KSU 路分派直 exec 修复 + 双路真机验证通过）。对外命名统一为 **DFReroot v2.2.0**，不再缀内部 build 号 |
-| `assets/dfroot/ksud_next_wrap.sh` | DF 链 Next 路包装器 v12，sha256 `6e950345…` | 正常工作基准（与内嵌 DFReroot 的 wrapper 各自独立维护） |
-| `assets/dfroot/ksud_wrap.sh` | DF 链 KSU 路包装器，sha256 `12474035…` | 预置脚本资产 |
-| `assets/payload/*`（85 个） | SRK 链 payload 集（按固件适配） | 清单 `assets/payloads.list`（94 条 targets）+ `assets/SHA256SUMS.txt`（98 条） |
-| `assets/tools/ksu_tools/` · `ksu_next_tools/` | KernelSU v3.3.0 / KernelSU-Next v3.4.0 双变体物料 | 统一多-KMI ksud + root helper + Manager APK |
-| `jni/ko/dirtyfrag-*.ko`（7 个） | DF 链预编译内核模块（android12-5.10 ~ android17-6.18） | 闭源二进制资产，不可重编；由 `exp.c` 经 `.incbin` 内联进 `libexp.so` |
-| `lib/arm64-v8a/libexp.so` | SRK/DF 共用漏洞利用引擎 | **由包内 `jni/` 源码编译**，需 NDK 27.2.12479018 |
+| `assets/dfreroot/df_reroot.apk` | Embedded **DFReroot v2.2.0** (versionCode 40), sha256 `6fd5e485…018bb` | DFReroot integration APK embedded in SRK (KSU path dispatch direct exec fix + dual-path real-device verification passed). Externally named uniformly as **DFReroot v2.2.0**, no longer suffixed with internal build number |
+| `assets/dfroot/ksud_next_wrap.sh` | DF chain Next path wrapper v12, sha256 `6e950345…` | Normal working baseline (independently maintained from the wrapper inside the embedded DFReroot) |
+| `assets/dfroot/ksud_wrap.sh` | DF chain KSU path wrapper, sha256 `12474035…` | Pre-placed script asset |
+| `assets/payload/*` (85 files) | SRK chain payload set (adapted per firmware) | List `assets/payloads.list` (94 targets) + `assets/SHA256SUMS.txt` (98 entries) |
+| `assets/tools/ksu_tools/` · `ksu_next_tools/` | KernelSU v3.3.0 / KernelSU-Next v3.4.0 dual-variant materials | Unified multi-KMI ksud + root helper + Manager APK |
+| `jni/ko/dirtyfrag-*.ko` (7 files) | DF chain precompiled kernel modules (android12-5.10 ~ android17-6.18) | Closed-source binary assets, not rebuildable; inlined into `libexp.so` by `exp.c` via `.incbin` |
+| `lib/arm64-v8a/libexp.so` | Shared SRK/DF exploit engine | **Compiled from in-package `jni/` source**, requires NDK 27.2.12479018 |
 
-## 构建注意
+## Build Notes
 
-- NDK **27.2.12479018** / compileSdk 37 / minSdk 31 / targetSdk 35；StringFog release 启用（产物 dex 无明文，`com.samsung.rootkit.df.*` 桥接包已排除）。
-- 输出文件名由 `appVersion` 统一生成：`SamsungRootKit_v1.0.0.apk`。
-- 本机构建曾用直启 GradleMain 方式（无 cygpath，勿用 `./gradlew`）；标准环境用仓库自带 wrapper（Gradle 9.4.1）即可。
-- 构建前需写 `local.properties`（`sdk.dir`；已被 `.gitignore` 排除，不入库）。
+- NDK **27.2.12479018** / compileSdk 37 / minSdk 31 / targetSdk 35; StringFog enabled for release (no plaintext in resulting dex; `com.samsung.rootkit.df.*` bridge package excluded).
+- Output filename uniformly generated from `appVersion`: `SamsungRootKit_v1.0.0.apk`.
+- Local builds previously used direct GradleMain launch (no cygpath, do not use `./gradlew`); standard environments can use the repository's own wrapper (Gradle 9.4.1).
+- Before building, write `local.properties` (`sdk.dir`; excluded by `.gitignore`, not committed).
 
-## 首发重置说明
+## First-Release Reset Notes
 
-- 历史内部版本记录（v2.x – v6.2.x）原样归档于 `docs/CHANGELOG_HISTORY.md`，仅作溯源，不属于当前版本文档。
-- 打包清单与校验：根目录 `SHA256SUMS.txt` 覆盖包内全部文件（除其自身）。
+- Historical internal version records (v2.x – v6.2.x) are archived as-is in `docs/CHANGELOG_HISTORY.md`, for provenance only; they are not part of the current version documentation.
+- Packaging list and verification: root `SHA256SUMS.txt` covers all files inside the package (except itself).
